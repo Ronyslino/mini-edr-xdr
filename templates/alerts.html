@@ -1,0 +1,3 @@
+{% extends "base.html" %}{% block body %}<h1>Alerts</h1><p class="sub">Every rule hit, in time order.</p>
+<div class="card"><table><tr><th>Time (UTC)</th><th>Severity</th><th>Rule</th><th>ATT&amp;CK</th><th>Source</th><th>Host</th><th>User</th><th>Evidence</th></tr>
+{% for a in alerts %}<tr><td class="mono">{{ a.ts|t }}</td><td><span class="tag sev-{{a.severity}}">{{ a.severity }}</span></td><td><b>{{ a.rule_id }}</b> {{ a.name }}</td><td class="mono">{{ a.mitre }}</td><td>{{ a.source }}</td><td class="mono">{{ a.host }}</td><td class="mono">{{ a.user }}</td><td class="mono muted">{{ a.detail }}</td></tr>{% endfor %}</table></div>{% endblock %}

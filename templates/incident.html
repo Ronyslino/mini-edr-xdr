@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% block body %}<h1>{{ inc.id }} · {{ inc.host }}</h1><p class="sub">Score {{ inc.score }}/100 · {{ inc.severity }} · sources: {{ inc.sources|join(', ') }} · {{ inc.first|t }} → {{ inc.last|t }} UTC</p>
+<div class="grid g3"><div class="card kpi"><small>Risk score</small><b>{{ inc.score }}</b><div class="bar"><i style="width:{{inc.score}}%"></i></div></div>
+<div class="card kpi"><small>Alerts</small><b>{{ inc.alerts|length }}</b><span>{{ inc.tactics|length }} ATT&amp;CK techniques</span></div>
+<div class="card kpi"><small>Recommended action</small><b style="font-size:16px">{% if inc.severity in ['critical','high'] %}Isolate host · reset credentials{% else %}Review{% endif %}</b></div></div>
+<div class="card" style="margin-top:14px"><h2>Attack timeline</h2><table><tr><th>Time</th><th>Step</th><th>ATT&amp;CK</th><th>Source</th><th>Evidence</th></tr>
+{% for a in inc.alerts %}<tr><td class="mono">{{ a.ts|t }}</td><td><span class="tag sev-{{a.severity}}">{{ a.severity }}</span> {{ a.name }}</td><td class="mono">{{ a.mitre }}</td><td>{{ a.source }}</td><td class="mono muted">{{ a.detail }}</td></tr>{% endfor %}</table></div>{% endblock %}

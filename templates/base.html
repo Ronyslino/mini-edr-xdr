@@ -1,0 +1,5 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% block title %}mini-edr-xdr{% endblock %}</title><link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"></head><body>
+<header class="top"><span class="logo">XD</span><div><b>mini-edr-xdr</b><br><small>educational endpoint &amp; extended detection</small></div>
+<nav><a href="/" class="{{ 'on' if page=='overview' }}">Overview</a><a href="/alerts" class="{{ 'on' if page=='alerts' }}">Alerts</a><a href="/live" class="{{ 'on' if page=='live' }}">Scan this host</a><a href="/rules" class="{{ 'on' if page=='rules' }}">Rules</a></nav></header>
+<main>{% block body %}{% endblock %}</main><footer class="ft">Educational project · Ronys Lino Madeira · not a production security product</footer></body></html>

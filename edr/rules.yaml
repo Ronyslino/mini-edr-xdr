@@ -1,0 +1,72 @@
+# Detection rules. Field modifiers: |endswith |startswith |contains |re |in   (all conditions must match)
+# Threshold rules fire when `count` matching events happen on the same `by` key within `within` seconds.
+- id: EDR-001
+  name: Office application spawned a shell
+  severity: high
+  mitre: T1204.002
+  source: endpoint
+  match: {event: process_start, parent|re: '(?i)(winword|excel|powerpnt|outlook)\.exe$', image|re: '(?i)(cmd|powershell|wscript|mshta)\.exe$'}
+- id: EDR-002
+  name: Encoded PowerShell command line
+  severity: high
+  mitre: T1059.001
+  source: endpoint
+  match: {event: process_start, image|endswith: powershell.exe, cmdline|re: '(?i)\s-(e|enc|encodedcommand)\s+[A-Za-z0-9+/=]{20,}'}
+- id: EDR-003
+  name: Credential dumping tool or LSASS access
+  severity: critical
+  mitre: T1003.001
+  source: endpoint
+  match: {event: process_start, cmdline|re: '(?i)(mimikatz|sekurlsa|procdump.*lsass|comsvcs\.dll.*minidump)'}
+- id: EDR-004
+  name: Persistence via Run registry key
+  severity: medium
+  mitre: T1547.001
+  source: endpoint
+  match: {event: registry_set, key|re: '(?i)\\CurrentVersion\\Run'}
+- id: EDR-005
+  name: Shadow copies deleted
+  severity: critical
+  mitre: T1490
+  source: endpoint
+  match: {event: process_start, cmdline|re: '(?i)(vssadmin.*delete\s+shadows|wmic\s+shadowcopy\s+delete)'}
+- id: EDR-006
+  name: Mass file encryption (ransomware behaviour)
+  severity: critical
+  mitre: T1486
+  source: endpoint
+  match: {event: file_rename, new_path|re: '\.(locked|crypt|enc)$'}
+  threshold: {count: 20, within: 60, by: host}
+- id: NET-001
+  name: Beaconing to rare external host
+  severity: medium
+  mitre: T1071.001
+  source: network
+  match: {event: connection, dst_port|in: [443, 8443, 8080], dst_host|re: '\.(top|xyz|ru)$'}
+  threshold: {count: 5, within: 600, by: host}
+- id: NET-002
+  name: SMB lateral movement to many hosts
+  severity: high
+  mitre: T1021.002
+  source: network
+  match: {event: connection, dst_port|in: [445]}
+  threshold: {count: 4, within: 300, by: host}
+- id: IDN-001
+  name: Brute force against an account
+  severity: high
+  mitre: T1110
+  source: identity
+  match: {event: logon_failure}
+  threshold: {count: 8, within: 300, by: user}
+- id: LNX-001
+  name: Reverse shell command line
+  severity: critical
+  mitre: T1059.004
+  source: endpoint
+  match: {event: process_start, cmdline|re: '(bash -i >& /dev/tcp/|nc(at)? .*-e /bin/(ba)?sh|python[0-9.]* -c .*socket.*subprocess)'}
+- id: LNX-002
+  name: Process running from a temporary directory
+  severity: medium
+  mitre: T1036
+  source: endpoint
+  match: {event: process_start, image|re: '^/(tmp|dev/shm|var/tmp)/'}

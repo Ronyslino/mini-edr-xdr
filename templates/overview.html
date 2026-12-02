@@ -1,0 +1,18 @@
+{% extends "base.html" %}{% block body %}
+<div class="banner">Demo telemetry: a reproducible synthetic scenario (6 endpoints, ~3 hours, one simulated intrusion). Use “Scan this host” for real process data.</div>
+<h1>Detection overview</h1><p class="sub">{{ eng.events }} events from endpoint, network and identity sources, evaluated against {{ eng.rules|length }} rules.</p>
+<div class="grid g4">
+ <div class="card kpi"><small>Events analysed</small><b>{{ eng.events }}</b><span>{% for k,v in by_src.items() %}{{k}} {{v}}{{ ' · ' if not loop.last }}{% endfor %}</span></div>
+ <div class="card kpi"><small>Alerts</small><b>{{ alerts|length }}</b><span>{{ alerts|selectattr('severity','equalto','critical')|list|length }} critical</span></div>
+ <div class="card kpi"><small>Incidents (XDR)</small><b>{{ incidents|length }}</b><span>after cross-source correlation</span></div>
+ <div class="card kpi"><small>Endpoints</small><b>{{ hosts|length }}</b><span>{{ by_host|length }} with alerts</span></div>
+</div>
+<div class="grid g2" style="margin-top:14px">
+ <div class="card"><h2>Correlated incidents</h2><table><tr><th>ID</th><th>Host</th><th>Score</th><th>Sources</th><th>Alerts</th></tr>
+ {% for i in incidents %}<tr><td><a href="/incident/{{i.id}}">{{ i.id }}</a></td><td class="mono">{{ i.host }}</td><td><span class="tag sev-{{i.severity}}">{{ i.score }} · {{ i.severity }}</span></td><td>{{ i.sources|join(', ') }}</td><td>{{ i.alerts|length }}</td></tr>{% endfor %}</table></div>
+ <div class="card"><h2>MITRE ATT&amp;CK techniques observed</h2><table><tr><th>Technique</th><th>Alerts</th></tr>
+ {% for t,c in tech.most_common() %}<tr><td class="mono"><a href="https://attack.mitre.org/techniques/{{ t|replace('.','/') }}/" target="_blank" rel="noopener">{{ t }}</a></td><td>{{ c }}</td></tr>{% endfor %}</table></div>
+</div>
+<div class="card" style="margin-top:14px"><h2>Endpoints</h2><table><tr><th>Host</th><th>Alerts</th><th>Status</th></tr>
+{% for h in hosts %}<tr><td class="mono">{{ h }}</td><td>{{ by_host.get(h,0) }}</td><td>{% if by_host.get(h,0) %}<span class="bad">● investigate</span>{% else %}<span class="ok">● clean</span>{% endif %}</td></tr>{% endfor %}</table></div>
+{% endblock %}
